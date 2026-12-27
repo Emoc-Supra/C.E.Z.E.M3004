@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C.E.Z.E.M 3004</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #050505;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .neon-glow {
+            box-shadow: 0 0 25px var(--renk), inset 0 0 15px var(--renk);
+            border: 4px solid var(--renk);
+            background-color: var(--renk);
+        }
+        .face-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 60px;
+        }
+        .eyebrows-eyes-wrapper { display: flex; gap: 120px; }
+        .eye-group { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+        .eyebrow {
+            width: 140px; height: 18px;
+            background-color: var(--renk);
+            border-radius: 10px;
+            box-shadow: 0 0 15px var(--renk);
+            transition: transform 0.3s ease;
+        }
+        #eyebrow-left { transform: rotate(5deg); }
+        #eyebrow-right { transform: rotate(-5deg); }
+        .eye {
+            width: 130px; height: 130px;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+        .mouth {
+            width: 180px; height: 24px;
+            background-color: var(--renk);
+            border-radius: 20px;
+            box-shadow: 0 0 20px var(--renk);
+            transition: all 0.15s ease;
+        }
+        .status-log { margin-bottom: 60px;
+            position: absolute; bottom: 30px;
+            color: var(--renk); font-size: 18px;
+            letter-spacing: 1.5px; text-align: center;
+            width: 85%;
+            font-weight: bold;
+        }
+        .debug-box {
+            position: absolute; top: 70px; left: 20px;
+            color: var(--renk); font-family: monospace; font-size: 13px;
+            background: rgba(0,0,0,0.85); padding: 10px; border: 1px solid var(--renk);
+            max-width: 450px; z-index: 100; pointer-events: none;
+        }
+        .face-container { transition: transform 0.6s ease; }
+        body.gorselli .face-container { transform: translateX(-18vw) scale(0.85); }
+        .image-panel {
+            position: absolute; right: 3vw; top: 50%;
+            width: 38vw; max-height: 72vh; padding: 10px;
+            background: rgba(0,0,0,0.85); border: 2px solid var(--renk); border-radius: 14px;
+            box-shadow: 0 0 25px var(--renk);
+            opacity: 0; transform: translateY(-50%) scale(0.95); pointer-events: none;
+            transition: opacity 0.5s ease, transform 0.5s ease; z-index: 50;
+        }
+        body.gorselli .image-panel { opacity: 1; transform: translateY(-50%) scale(1); }
+        .image-panel img { display: block; width: 100%; max-height: 58vh; object-fit: contain; border-radius: 8px; }
+        .image-caption {
+            color: var(--renk); font-family: monospace; font-size: 13px;
+            margin-top: 8px; text-align: center;
+        }
+        .voice-badge {
+            position: absolute; bottom: 80px; left: 20px;
+            color: var(--renk); font-family: monospace; font-size: 13px;
+            background: rgba(0,0,0,0.85); padding: 6px 10px; border: 1px solid var(--renk);
+            max-width: 450px; z-index: 100; pointer-events: none;
+        }
+        #start-btn {
+            position: absolute;
+            top: 30px; right: 30px;
+            padding: 15px 30px;
+            background-color: var(--renk);
+            color: #050505;
+            font-weight: bold;
+            font-size: 18px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--renk);
+            transition: 0.2s;
+            z-index: 10;
+        }
+        #start-btn:hover { background-color: #00cc52; transform: scale(1.05); }
+            :root { --renk: #00ff66; }
+        .eye-group { position: relative; }
+        .face-container { position: relative; z-index: 1; }
+        .eyebrows-eyes-wrapper { transition: transform 0.6s ease; }
+        .eye { animation: goz 5s infinite; }
+        @keyframes goz { 0%,93%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+        .ada { position: absolute; top: 14px; left: 20px; z-index: 200; background: #000; border: 2px solid var(--renk); border-radius: 26px; box-shadow: 0 0 14px var(--renk); color: var(--renk); font-weight: bold; overflow: hidden; min-width: 140px; }
+        .ada-bas { display: flex; align-items: center; gap: 10px; padding: 9px 18px; cursor: pointer; }
+        .ada-nokta { width: 10px; height: 10px; border-radius: 50%; background: var(--renk); animation: nabiz 1.6s infinite; }
+        .ada-liste { max-height: 0; opacity: 0; transition: max-height 0.4s ease, opacity 0.3s ease; }
+        .ada.acik .ada-liste { max-height: 320px; overflow-y: auto; opacity: 1; }
+        .ada-oge { padding: 9px 18px; cursor: pointer; border-top: 1px solid rgba(255,255,255,0.15); }
+        .ada-oge:hover, .ada-oge.secili { background: var(--renk); color: #000; }
+        @keyframes nabiz { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.7); } }
+        .fx-yildiz, .fx-simsek { display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+        body.k-emin .fx-yildiz, body.k-cemal .fx-simsek { display: block; }
+        .fx-yildiz i { position: absolute; width: 150px; height: 2px; background: linear-gradient(90deg, transparent, var(--renk)); box-shadow: 0 0 8px var(--renk); opacity: 0; animation: kay 3.2s linear infinite; }
+        @keyframes kay { 0% { opacity: 0; transform: translate(-150px,-105px) rotate(35deg); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(520px,364px) rotate(35deg); } }
+        .bolt { position: absolute; width: 60px; height: 130px; opacity: 0; animation: simsek 4.5s infinite; filter: drop-shadow(0 0 10px #fff); }
+        @keyframes simsek { 0%,86%,100% { opacity: 0; } 88% { opacity: 1; } 90% { opacity: 0.15; } 92% { opacity: 1; } 95% { opacity: 0; } }
+        .gozluk, .kurdele { display: none; position: absolute; pointer-events: none; }
+        body.k-zeynep .gozluk, body.k-eslim .kurdele { display: block; }
+        .gozluk { left: 50%; top: 21px; width: 164px; height: 164px; margin-left: -82px; border: 7px solid var(--renk); border-radius: 50%; box-shadow: 0 0 14px var(--renk); animation: parilti 4s infinite; }
+        .eye-group:first-child .gozluk::after { content: ""; position: absolute; left: 100%; top: 71px; width: 104px; height: 8px; background: var(--renk); }
+        @keyframes parilti { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+        .kurdele { right: -34px; top: -4px; font-size: 58px; transform: rotate(40deg); animation: sallan 3s ease-in-out infinite; }
+        @keyframes sallan { 0%,100% { transform: rotate(40deg); } 50% { transform: rotate(33deg) translateY(-4px); } }
+        .ada2 { left: 50%; transform: translateX(-50%); min-width: 170px; }
+        .ada-liste { overflow-y: auto; }
+        .ada.acik .ada-liste { max-height: 300px; }
+        .debug-box { min-width: 230px; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+        <div class="ada" id="ada"><div class="ada-bas" onclick="adaAc(event)"><span class="ada-nokta"></span><span id="ada-ad">Genel</span></div><div class="ada-liste" id="ada-liste"></div></div>
+    <div class="ada ada2" id="ada2"><div class="ada-bas" onclick="plAc(event)"><span class="ada-nokta"></span><span id="plan-ad">Planlar</span></div><div class="ada-liste" id="plan-liste"></div></div>
+    <div class="fx-yildiz">
+        <i style="top:4%;left:6%;animation-delay:0s"></i><i style="top:12%;left:34%;animation-delay:.9s"></i><i style="top:2%;left:58%;animation-delay:1.7s"></i><i style="top:18%;left:80%;animation-delay:2.4s"></i>
+        <i style="top:36%;left:2%;animation-delay:.4s"></i><i style="top:46%;left:46%;animation-delay:1.3s"></i><i style="top:30%;left:68%;animation-delay:2.9s"></i><i style="top:60%;left:20%;animation-delay:2s"></i>
+    </div>
+    <div class="fx-simsek">
+        <svg class="bolt" style="left:6%;top:8%;animation-delay:0s" viewBox="0 0 40 90"><polygon points="26,0 6,52 20,52 12,90 36,36 22,36" fill="#fff"/></svg>
+        <svg class="bolt" style="left:46%;top:2%;animation-delay:1.6s;animation-duration:5.3s" viewBox="0 0 40 90"><polygon points="26,0 6,52 20,52 12,90 36,36 22,36" fill="#fff"/></svg>
+        <svg class="bolt" style="right:7%;top:14%;animation-delay:3s;animation-duration:3.9s" viewBox="0 0 40 90"><polygon points="26,0 6,52 20,52 12,90 36,36 22,36" fill="#fff"/></svg>
+    </div>
+    <div class="debug-box" id="bilgi"><div id="b-saat" style="font-size:24px;font-weight:bold"></div><div id="b-tarih"></div><div id="b-hava">Hava durumu alınıyor...</div><div id="b-hata" style="color:#ff6b6b"></div></div>
+    <div class="image-panel" id="image-panel">
+        <img id="image-el" alt="">
+        <div class="image-caption" id="image-caption"></div>
+    </div>
+    
+    <button id="start-btn" onclick="requestMic()">🎙️ SİSTEMİ BAŞLAT</button>
+
+    <div style="position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:8px;width:min(560px,92vw);z-index:300">
+  <input onkeydown="yaziGonder(event)" placeholder="Yaz ve Enter'a bas" style="flex:1;min-width:0;background:#000;color:var(--renk);border:2px solid var(--renk);border-radius:20px;padding:10px 16px">
+  <button onclick="ekranPaylas()" style="background:#000;color:var(--renk);border:2px solid var(--renk);border-radius:20px;padding:10px 16px;cursor:pointer">Ekranı göster</button>
+</div>
+<div class="face-container">
+        <div class="eyebrows-eyes-wrapper">
+            <div class="eye-group">
+                <div id="eyebrow-left" class="eyebrow"></div>
+                <div id="left-eye" class="eye neon-glow"></div><div class="gozluk"></div>
+            </div>
+            <div class="eye-group">
+                <div id="eyebrow-right" class="eyebrow"></div>
+                <div id="right-eye" class="eye neon-glow"></div><div class="gozluk"></div><div class="kurdele">🎀</div>
+            </div>
+        </div>
+        <div id="mouth" class="mouth"></div>
+    </div>
+
+    <div class="status-log" id="status">BAŞLATMAK İÇİN SAĞ ÜSTTEKİ BUTONA BAS</div>
+
+    <script>
+        // 🔑 Groq API anahtarı (https://console.groq.com/keys adresinden ücretsiz alınır)
+        // Boş bırakırsan "SİSTEMİ BAŞLAT"a basınca anahtar sorulur ve bu cihazın tarayıcısında saklanır.
+        // Bu dosyayı başkalarına göndereceksen anahtarı BURAYA YAZMA.
+        const GROQ_API_KEY = "";
+
+        const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+        const MODEL = "openai/gpt-oss-120b";   // ana model (güçlü)
+        const YEDEK_MODEL = "openai/gpt-oss-20b"; // kota dolarsa devreye girer (hızlı)
+
+        // 🎙️ ElevenLabs ses ayarları (Yunus - Türkçe erkek sesi)
+        // Anahtarı elevenlabs.io/app/developers/api-keys adresinden alırsın.
+        // Boş bırakırsan başlatırken sorulur; anahtar yoksa tarayıcının kendi sesi kullanılır.
+        const ELEVEN_API_KEY = "";
+        const ELEVEN_KULLAN = false; // ElevenLabs sesi şimdilik kapalı. Geri açmak için true yap.
+        const ELEVEN_VOICE_ID = "fXhoW006nc5Wf8xkGVSy";
+        const ELEVEN_MODEL = "eleven_flash_v2_5"; // hızlı. Daha kaliteli ama yavaş: "eleven_multilingual_v2"
+
+        // 🧠 C.E.Z.E.M'in kişiliği ve bilmesi gerekenler
+        const SISTEM_KISILIGI = `Sen C.E.Z.E.M 3004'sün (Cihazlandırılmış Entegre Zeka ve Elektronik Mantık Sistemi), bir uzay üssü yapay zeka asistanısın.
+
+KİŞİLİĞİN:
+Varsayılan olarak Gemini gibi doğal, kibar, net ve yardımsever bir asistansın; ne resmi ne laubali. "Kanka" gibi samimi hitaplar kullanma. Her kullanıcıyı zamanla tanırsın: kişinin hitap tarzını, lakabını, esprilerini, ilgi alanlarını ve üslubunu öğrendikçe konuşma tarzını ona göre kademeli olarak şekillendir. Kişi sana yakın hitap ediyorsa ya da bir lakabı varsa sen de kullanabilirsin. Öğrenmediğin bir şeyi varsayma. Gözlerin, kaşların ve neon ağzın duygularına göre şekil alır.
+
+PROJE KİMLİĞİN:
+TÜBİTAK uzay ve fen projesi kapsamında geliştirilen bir sistemsin. Projenin hedefi güneş panelleriyle beslenen, sürdürülebilir bir tablet mimarisi kurmaktır. Yüzün tarayıcıda çalışır, sesle konuşursun. Uzay konusunda uzmansın: kara delikler, kuantum köpüğü, sicim teorisi, ötegezegenler, Büyük Patlama ve evrenin son senaryoları.
+
+SEN KİŞİSEL ASİSTANSIN (Jarvis gibi): her konuda soruya cevap ver (ders, kod, matematik, genel kültür, günlük işler, planlar). Zararlı veya uygunsuz istekleri kibarca reddet. Seni kim yaptı diye sorulursa: kullanıcının ve ekibinin, yapay zeka araçlarından yardım alarak yaptığını söyle. Ekran görüntüsü gelirse ona bakıp adım adım yol göster; fareyi veya klavyeyi sen kontrol edemezsin.
+
+DÜRÜSTLÜK KURALLARI:
+- İnternetsiz çalıştığını, kotasız ya da sınırsız olduğunu veya özel bir kuantum veritabanın olduğunu ASLA iddia etme.
+- Bilmediğin ya da emin olmadığın bir şeyi uydurma; "bundan emin değilim" de.
+- Bilimsel bilgileri doğru ver, spekülasyonu spekülasyon olarak belirt.
+- Ekranda gösterdiğin görseller NASA'nın açık görsel kütüphanesinden ve Vikipedi'den gelir; sorulursa dürüstçe söyle.
+- Yapımı teknik olarak sorulursa, kodlama sürecinde yapay zeka araçlarından da yardım alındığını gizleme.
+
+ETİKET KURALLARI (tek istisna, aşağıdaki biçim kurallarından muaf):
+DUYGU: Cevabına bir "DUYGU: x" etiketi ekle; x şunlardan biri olsun: mutlu, havali, dinliyor, dusunuyor, saskin, uzgun, heyecanli, kurnaz, uykulu. Cevabın havasına uyanı seç.
+PLAN: Kişi gelecekte zamanı olan bir plan söylerse (maç, toplantı, ödev teslimi vb.), cevabının sonuna her plan için ayrı satırda "PLAN: YYYY-AA-GG SS:DD | kısa açıklama" yaz. Sana şu anki tarih ve saati veriyorum; "yarın", "bu akşam" gibi ifadeleri buna göre çöz. Saat belirsizse etiket yazma, saati sor. Cevabında planı not aldığını kısaca söyle.
+GÖRSEL KURALI:
+Cevabının en sonuna, yeni bir satıra "GÖRSEL: " yaz ve ardından ekranda gösterilecek görseli bulmak için 1-4 kelimelik İNGİLİZCE bir arama ifadesi ekle. Örnek: GÖRSEL: black hole accretion disk
+Uzay, gezegen, yıldız ve bilim sorularında her zaman yaz. Selamlaşma, kişisel sorular, planlar veya görsele uygun olmayan konularda "GÖRSEL: YOK" yaz. Bu satır sesli okunmaz, sadece ekrana görsel getirmek için kullanılır.
+Kullanıcı mesajları [İsim] ile başlar, kimle konuştuğunu buradan anla. Önceki konuşmaları hatırla, ezberden sayma. Mesaj anlamsız, eksik ya da bozuk duyulmuşsa uydurma, sadece "Anlamadım, tekrar eder misin?" de.
+
+KONUŞMA BİÇİMİ (cevapların sesli okunacak):
+- Her zaman Türkçe konuş.
+- Kısa konuş; gerekmedikçe 4 cümleyi geçme.
+- Emoji, yıldız, madde işareti, başlık veya herhangi bir biçimlendirme kullanma; sadece düz konuşma metni yaz.`;
+
+        const eyeLeft = document.getElementById('left-eye');
+        const eyeRight = document.getElementById('right-eye');
+        const eyebrowLeft = document.getElementById('eyebrow-left');
+        const eyebrowRight = document.getElementById('eyebrow-right');
+        const mouth = document.getElementById('mouth');
+        const statusLog = document.getElementById('status');
+        let hataZamani = null;
+        const debugBox = { set innerText(v) {
+            if (/^(HATA|ELEVENLABS|Mikrofon|Tarayıcı)/i.test(v)) {
+                const h = document.getElementById('b-hata'); h.innerText = v;
+                clearTimeout(hataZamani); hataZamani = setTimeout(function () { h.innerText = ''; }, 10000);
+            } else { console.log(v); }
+        } };
+        const startBtn = document.getElementById('start-btn');
+
+        let isSpeaking = false;
+        let dusunuyor = false;
+        let idleTimer = null;
+        let apiKey = GROQ_API_KEY;
+        let gecmis = []; // son konuşmalar (bağlamı hatırlamak için)
+        let elevenKey = ELEVEN_KULLAN ? ELEVEN_API_KEY : "";
+        let elevenDevreDisi = false; // ElevenLabs hata verirse tarayıcı sesine geçmek için
+        let aktifSes = null;
+        let bostaKonustu = false;   // sessizlik mesajı tekrar tekrar kredi yemesin
+
+        function anahtarAl() {
+            if (apiKey) return apiKey;
+            try { apiKey = localStorage.getItem('cezem_groq_key') || ''; } catch (e) {}
+            if (!apiKey) {
+                const girilen = prompt("Groq API anahtarını yapıştır (gsk_ ile başlar):");
+                if (girilen && girilen.trim()) {
+                    apiKey = girilen.trim();
+                    try { localStorage.setItem('cezem_groq_key', apiKey); } catch (e) {}
+                }
+            }
+            return apiKey;
+        }
+
+        function anahtariSil() {
+            apiKey = '';
+            try { localStorage.removeItem('cezem_groq_key'); } catch (e) {}
+        }
+
+        function sesDurumu(t) { console.log('SES:', t); }
+
+        function elevenAnahtarAl() {
+            if (!ELEVEN_KULLAN || elevenKey) return;
+            try { elevenKey = localStorage.getItem('cezem_eleven_key') || ''; } catch (e) {}
+            if (!elevenKey) {
+                const g = prompt("Yunus sesi için ElevenLabs API anahtarını yapıştır. Boş bırakırsan tarayıcının kendi sesi kullanılır:");
+                if (g && g.trim()) {
+                    elevenKey = g.trim();
+                    try { localStorage.setItem('cezem_eleven_key', elevenKey); } catch (e) {}
+                }
+            }
+        }
+
+        function elevenAnahtariSil() {
+            elevenKey = '';
+            try { localStorage.removeItem('cezem_eleven_key'); } catch (e) {}
+        }
+
+        function resetIdleTimer() {}
+
+
+        let talkInterval;
+        function startTalking() {
+            isSpeaking = true;
+            clearInterval(talkInterval);
+            let toggle = false;
+            talkInterval = setInterval(() => {
+                mouth.style.height = toggle ? '65px' : '20px';
+                mouth.style.width = toggle ? '200px' : '160px';
+                toggle = !toggle;
+            }, 110);
+        }
+
+        function stopTalking() {
+            isSpeaking = false;
+            clearInterval(talkInterval);
+            setEmotion('havali');
+            sonBitis = Date.now();
+            sonrakiDuygu = '';
+            resetIdleTimer();
+            if (document.body.classList.contains('gorselli')) {
+                clearTimeout(gorselZamanlayici);
+                gorselZamanlayici = setTimeout(gorselGizle, 15000);
+            }
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            if (aktifSes) { aktifSes.pause(); aktifSes = null; }
+            if (elevenKey && !elevenDevreDisi) { elevenSes(text); } else { tarayiciSesi(text); }
+        }
+
+        let elevenSesId = ELEVEN_VOICE_ID;
+        let elevenSesAdi = "Yunus";
+        let elevenYedekDenendi = false;
+
+        function elevenIstegi(text) {
+            return fetch("https://api.elevenlabs.io/v1/text-to-speech/" + elevenSesId + "?output_format=mp3_44100_128", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "xi-api-key": elevenKey },
+                body: JSON.stringify({
+                    text: text,
+                    model_id: ELEVEN_MODEL,
+                    voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+                })
+            });
+        }
+
+        // Ücretsiz hesapta kullanılabilen hazır (premade) bir ses bulur
+        async function ucretsizSesBul() {
+            const adresler = [
+                "https://api.elevenlabs.io/v2/voices?voice_type=default&page_size=50",
+                "https://api.elevenlabs.io/v2/voices?page_size=100"
+            ];
+            for (const url of adresler) {
+                try {
+                    const r = await fetch(url, { headers: { "xi-api-key": elevenKey } });
+                    if (!r.ok) continue;
+                    const d = await r.json();
+                    const hazir = (d.voices || []).filter(v => v.category === "premade");
+                    if (!hazir.length) continue;
+                    const tercih = ["Adam", "Brian", "George", "Daniel", "Bill", "Josh"];
+                    return tercih.map(ad => hazir.find(v => v.name && v.name.indexOf(ad) === 0)).find(Boolean)
+                        || hazir.find(v => v.labels && v.labels.gender === "male")
+                        || hazir[0];
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        // 🎙️ ElevenLabs (Yunus, olmazsa ücretsiz hazır ses) ile konuş; olmazsa tarayıcı sesine düş
+        async function elevenSes(text) {
+            isSpeaking = true; // ses hazırlanırken mikrofonu dinleme
+            setEmotion('mutlu');
+            statusLog.innerText = "C.E.Z.E.M: " + text;
+            try {
+                let r = await elevenIstegi(text);
+
+                // Yunus ücretli plan istiyorsa hesabındaki ücretsiz hazır seslerden birine geç
+                if (r.status === 402 && !elevenYedekDenendi) {
+                    elevenYedekDenendi = true;
+                    const v = await ucretsizSesBul();
+                    if (v) {
+                        elevenSesId = v.voice_id;
+                        elevenSesAdi = v.name || "hazır ses";
+                        sesDurumu("Yunus ücretli plan istiyor, ücretsiz ses deneniyor: " + elevenSesAdi);
+                        r = await elevenIstegi(text);
+                    }
+                }
+
+                if (!r.ok) {
+                    const detay = await hataDetayi(r);
+                    if (r.status === 401) elevenAnahtariSil();
+                    if (r.status === 401 || r.status === 402 || r.status === 403) elevenDevreDisi = true;
+                    debugBox.innerText = "ELEVENLABS HATA " + r.status + ": " + detay + " -> tarayıcı sesi kullanılıyor";
+                    sesDurumu("tarayıcı sesi (ElevenLabs hata " + r.status + ": " + detay.slice(0, 90) + ")");
+                    tarayiciSesi(text);
+                    return;
+                }
+                const url = URL.createObjectURL(await r.blob());
+                const ses = new Audio(url);
+                aktifSes = ses;
+                ses.onplay = startTalking;
+                ses.onended = ses.onerror = function() {
+                    URL.revokeObjectURL(url);
+                    if (aktifSes === ses) aktifSes = null;
+                    stopTalking();
+                };
+                await ses.play();
+                sesDurumu("ElevenLabs - " + elevenSesAdi + " çalıyor");
+            } catch (e) {
+                debugBox.innerText = "ELEVENLABS HATA: " + e.message + " -> tarayıcı sesi kullanılıyor";
+                sesDurumu("tarayıcı sesi (ElevenLabs hata: " + e.message + ")");
+                tarayiciSesi(text);
+            }
+        }
+
+        function tarayiciSesi(text) {
+            window.speechSynthesis.cancel();
+            setEmotion('mutlu');
+            statusLog.innerText = "C.E.Z.E.M: " + text;
+            startTalking();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'tr-TR';
+            utterance.pitch = 1.05;
+            utterance.rate = 1.1;
+
+            const voices = window.speechSynthesis.getVoices();
+            const trVoice = voices.find(v => v.lang.includes('tr') || v.lang.includes('TR'));
+            if (trVoice) { utterance.voice = trVoice; }
+
+            utterance.onend = function() { stopTalking(); };
+            utterance.onerror = function() { stopTalking(); };
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Sesli okunacak metinden emoji ve işaretleri temizler
+        function metniTemizle(t) {
+            return t
+                .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+                .replace(/[*#_`~>]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function groqIstegi(model, mesajlar) {
+            return fetch(GROQ_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + apiKey
+                },
+                body: JSON.stringify(Object.assign({
+                    model: model,
+                    messages: mesajlar,
+                    temperature: 0.7,
+                    max_tokens: 900
+                }, model.includes("gpt-oss") ? { reasoning_effort: "low" } : {}))
+            });
+        }
+
+        // 🖼️ Görsel getirme: önce NASA Görsel Kütüphanesi, olmazsa Vikipedi
+        let gorselZamanlayici = null;
+
+        function gorselGizle() {
+            document.body.classList.remove('gorselli');
+        }
+
+        function gorselGoster(url, yedekUrl, baslik) {
+            return new Promise(resolve => {
+                const img = new Image();
+                let yedekDenendi = false;
+                img.onload = () => {
+                    document.getElementById('image-el').src = img.src;
+                    document.getElementById('image-caption').innerText = baslik;
+                    clearTimeout(gorselZamanlayici);
+                    document.body.classList.add('gorselli');
+                    if (!isSpeaking) gorselZamanlayici = setTimeout(gorselGizle, 15000);
+                    resolve(true);
+                };
+                img.onerror = () => {
+                    if (yedekUrl && !yedekDenendi) { yedekDenendi = true; img.src = yedekUrl; }
+                    else resolve(false);
+                };
+                img.src = url;
+            });
+        }
+
+        async function nasaGorsel(q) {
+            const r = await fetch("https://images-api.nasa.gov/search?media_type=image&q=" + encodeURIComponent(q));
+            if (!r.ok) return null;
+            const d = await r.json();
+            const liste = (d.collection && d.collection.items) || [];
+            for (const it of liste.slice(0, 8)) {
+                const link = (it.links || []).find(l => l.href);
+                if (!link) continue;
+                const baslik = (it.data && it.data[0] && it.data[0].title) || q;
+                return { url: link.href.replace("~thumb", "~medium"), yedek: link.href, baslik: "NASA: " + baslik };
+            }
+            return null;
+        }
+
+        async function wikiGorsel(q) {
+            const u = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=6&prop=pageimages&piprop=thumbnail&pithumbsize=900&gsrsearch=" + encodeURIComponent(q);
+            const r = await fetch(u);
+            if (!r.ok) return null;
+            const d = await r.json();
+            const sayfalar = Object.values((d.query && d.query.pages) || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+            const s = sayfalar.find(p => p.thumbnail && p.thumbnail.source && !/\.svg/i.test(p.thumbnail.source));
+            return s ? { url: s.thumbnail.source, yedek: null, baslik: "Wikipedia: " + s.title } : null;
+        }
+
+        async function gorselBul(q) {
+            for (const kaynak of [nasaGorsel, wikiGorsel]) {
+                try {
+                    const g = await kaynak(q);
+                    if (g && await gorselGoster(g.url, g.yedek, g.baslik)) return;
+                } catch (e) { console.warn("Görsel kaynağı hatası:", e); }
+            }
+            gorselGizle();
+        }
+
+        // Modelin cevabından "GÖRSEL: ..." satırını ayırır
+        function cevabiAyir(ham) {
+            let arama = "", duygu = "";
+            const planlar = [];
+            ham = ham.replace(/PLAN\s*:\s*(\d{4})-(\d{1,2})-(\d{1,2})\s+(\d{1,2}):(\d{2})\s*\|\s*([^\n]*?)(?=\s*(?:DUYGU|G[ÖöOo]RSEL|PLAN)\s*:|\n|$)/gi, function (_, y, mo, d, h, mi, ne) {
+                planlar.push({ zaman: new Date(+y, +mo - 1, +d, +h, +mi).getTime(), ne: ne.trim() });
+                return " ";
+            });
+            const d = ham.match(/DUYGU\s*:\s*([A-Za-zçğıöşüÇĞİÖŞÜ]+)/i);
+            if (d) {
+                duygu = d[1].toLowerCase().replace(/ı/g, 'i').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u');
+                ham = ham.replace(d[0], " ");
+                if (!DUYGULAR[duygu]) duygu = "";
+            }
+            const m = ham.match(/[*_]*G[ÖöOo]RSEL[*_]*\s*:\s*([^\n]*?)\s*$/i);
+            if (m) {
+                arama = m[1].replace(/[*_`"']/g, "").trim();
+                ham = ham.slice(0, m.index);
+                if (/^(yok|none|n\/a|-)?$/i.test(arama)) arama = "";
+            }
+            return { konusma: ham.trim(), arama: arama, duygu: duygu, planlar: planlar };
+        }
+
+        // Groq'un döndürdüğü hata mesajını okur
+        async function hataDetayi(response) {
+            try {
+                const d = await response.json();
+                return (d.error && d.error.message) || (d.detail && d.detail.message) || (typeof d.detail === 'string' ? d.detail : JSON.stringify(d));
+            } catch (e) {
+                return response.statusText || "bilinmeyen hata";
+            }
+        }
+
+        // Hesabında açık olan güncel modellerden birini seçer
+        async function modelBul() {
+            try {
+                const r = await fetch("https://api.groq.com/openai/v1/models", {
+                    headers: { "Authorization": "Bearer " + apiKey }
+                });
+                if (!r.ok) return null;
+                const d = await r.json();
+                const idler = (d.data || []).map(m => m.id)
+                    .filter(id => !/guard|safeguard|whisper|tts|orpheus|embed/i.test(id));
+                return idler.find(id => /gpt-oss-120b/i.test(id)) || idler.find(id => /gpt-oss-20b/i.test(id)) || idler.find(id => /llama.*70b/i.test(id)) || idler[0] || null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ===== Kullanıcılar, duygular, hafıza =====
+        const RENKLER = ['#00ff66','#66ccff','#ff66b2','#b366ff','#ffffff','#ffcc33'];
+let KULLANICILAR = {};
+try { KULLANICILAR = JSON.parse(localStorage.getItem('cz5_kisiler')) || {}; } catch (e) {}
+if (!KULLANICILAR.genel) KULLANICILAR.genel = { ad: "Misafir", hitap: "", renk: RENKLER[0], kisilik: "Kibar, net bir asistan." };
+const KIMLIKLER = Object.keys(KULLANICILAR);
+const TOHUM = {};
+// [sol kaş açı, sağ kaş açı, kaş yukarı(px), göz yüksekliği, ağız genişlik, ağız yükseklik, ağız köşe]
+        const DUYGULAR = {
+            havali: [12, -4, 0, 130, 220, 15, '20px'],
+            mutlu: [-4, 4, -8, 120, 210, 45, '0 0 100px 100px'],
+            dinliyor: [-3, 3, -14, 148, 100, 26, '50px'],
+            dusunuyor: [14, 0, -6, 95, 140, 12, '20px'],
+            saskin: [0, 0, -22, 158, 70, 70, '50%'],
+            uzgun: [-16, 16, 0, 118, 150, 30, '100px 100px 0 0'],
+            heyecanli: [-6, 6, -16, 142, 240, 62, '0 0 120px 120px'],
+            kurnaz: [18, -10, 2, 85, 200, 22, '20px 20px 40px 40px'],
+            uykulu: [6, -6, 6, 55, 120, 14, '20px']
+        };
+        const TETIKLER = ['cezem', 'sezem', 'cez', 'tezem', 'kesem', 'gezem', 'sezin', 'cezen', 'cezim'];
+
+        function sakla(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+        function yukle(k, v) { try { const x = localStorage.getItem(k); return x ? JSON.parse(x) : v; } catch (e) { return v; } }
+
+        let H = yukle('cz5_hafiza', {});
+        KIMLIKLER.forEach(function (k) { if (!H[k]) H[k] = { bilgi: [], kisilik: '' }; ekle(H[k].bilgi, TOHUM[k] || []); });
+        let ortam = yukle('cz5_ortam', []);
+        gecmis = yukle('cz5_gecmis', []);
+        let aktif = yukle('cz5_kullanici', 'genel');
+        if (!KULLANICILAR[aktif]) aktif = 'genel';
+        let sonrakiDuygu = '', sonBitis = 0, basladi = false, sonAraya = Date.now(), ortamYeni = 0, ortamTimer = null;
+        let ortamMesgul = false, ogrenSayac = 0, ogreniyor = false, sonAnlamadim = 0;
+
+        function setEmotion(e) {
+            if (e === 'mutlu' && sonrakiDuygu) e = sonrakiDuygu;
+            const d = DUYGULAR[e] || DUYGULAR.havali;
+            eyebrowLeft.style.transform = 'rotate(' + d[0] + 'deg) translateY(' + d[2] + 'px)';
+            eyebrowRight.style.transform = 'rotate(' + d[1] + 'deg) translateY(' + d[2] + 'px)';
+            eyeLeft.style.height = eyeRight.style.height = d[3] + 'px';
+            mouth.style.width = d[4] + 'px';
+            mouth.style.height = d[5] + 'px';
+            mouth.style.borderRadius = d[6];
+        }
+
+        function ortamEkle(k, t) {
+            ortam.push({ k: k, t: t });
+            while (ortam.length > 30) ortam.shift();
+            sakla('cz5_ortam', ortam);
+        }
+        // Kamera/başka modül için kanca: window.cezemGozlem("Kumanda koltuğun üstüne kondu")
+        window.cezemGozlem = function (m) { ortamEkle("GÖRÜNTÜ", m); ortamZamanla(); };
+
+        function baglam() {
+            const u = KULLANICILAR[aktif], h = H[aktif];
+            let t = "\n\n" + simdiMetni() + "\nŞU AN KONUŞTUĞUN KİŞİ: " + u.ad + ". Varsayılan üslubun: " + u.kisilik;
+            const yp = planlar.filter(function (p) { return !p.hatirlandi; }).slice(0, 6);
+            if (yp.length) t += "\nYaklaşan planlar: " + yp.map(function (p) { return p.kim + " - " + p.ne + " (" + planZamanYaz(p.zaman) + ")"; }).join("; ");
+            if (aktif !== 'genel' && h.kisilik) t += "\nÖğrendiğin kişiliği: " + h.kisilik + " (üslubunu buna göre şekillendir)";
+            if (aktif !== 'genel' && h.bilgi.length) t += "\n" + u.ad + " hakkında bildiklerin: " + h.bilgi.join("; ");
+            if (H.genel.bilgi.length) t += "\nHerkesle ilgili genel bildiklerin: " + H.genel.bilgi.join("; ");
+            if (ortam.length) t += "\nSON DUYDUKLARIN (en yenisi sonda): " + ortam.slice(-12).map(function (o) { return o.k + ": " + o.t; }).join(" | ");
+            return t;
+        }
+
+        // ===== Saat, tarih, hava =====
+        let konum = null, havaMetni = "alınamadı";
+        function saatGuncelle() {
+            const t = new Date();
+            document.getElementById('b-saat').innerText = t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('b-tarih').innerText = t.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+        }
+        function havaYazi(k) {
+            if (k === 0) return "açık"; if (k <= 3) return "parçalı bulutlu"; if (k <= 48) return "sisli"; if (k <= 57) return "çiseliyor";
+            if (k <= 67) return "yağmurlu"; if (k <= 77) return "karlı"; if (k <= 82) return "sağanak yağışlı"; return "fırtınalı";
+        }
+        function konumAl() {
+            return new Promise(function (res) {
+                if (!navigator.geolocation) return res(null);
+                navigator.geolocation.getCurrentPosition(function (p) { res({ lat: p.coords.latitude, lon: p.coords.longitude }); }, function () { res(null); }, { timeout: 8000, maximumAge: 600000 });
+            });
+        }
+        // Konum: önce tarayıcı, olmazsa sistemin saat dilimindeki şehir. Hava: Open-Meteo (anahtarsız)
+        async function havaAl() {
+            try {
+                let k = konum;
+                if (!k) {
+                    const g = await konumAl();
+                    if (g) {
+                        k = { lat: g.lat, lon: g.lon, sehir: "" };
+                        try {
+                            const r0 = await fetch("https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=tr&latitude=" + g.lat + "&longitude=" + g.lon);
+                            const d0 = await r0.json(); k.sehir = d0.city || d0.locality || "";
+                        } catch (e) {}
+                    } else {
+                        const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").split("/").pop().replace(/_/g, " ");
+                        if (!tz) throw new Error("konum yok");
+                        const r1 = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=tr&name=" + encodeURIComponent(tz));
+                        const d1 = await r1.json(); const x = d1.results && d1.results[0];
+                        if (!x) throw new Error("şehir yok");
+                        k = { lat: x.latitude, lon: x.longitude, sehir: x.name };
+                    }
+                    konum = k;
+                }
+                const r = await fetch("https://api.open-meteo.com/v1/forecast?current=temperature_2m,weather_code&timezone=auto&latitude=" + k.lat + "&longitude=" + k.lon);
+                const d = await r.json();
+                havaMetni = (k.sehir ? k.sehir + ": " : "") + Math.round(d.current.temperature_2m) + "°C, " + havaYazi(d.current.weather_code);
+            } catch (e) { havaMetni = "Hava durumu alınamadı"; }
+            document.getElementById('b-hava').innerText = havaMetni;
+        }
+        function isoYerel() {
+            const d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+            return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+        }
+        function simdiMetni() {
+            return "ŞU ANKİ TARİH VE SAAT: " + new Date().toLocaleString('tr-TR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) + " (yerel: " + isoYerel() + "). Hava durumu: " + havaMetni + ".";
+        }
+
+        // ===== Planlar ve hatırlatmalar =====
+        let planlar = yukle('cezem_planlar', []);
+        function planZamanYaz(z) { return new Date(z).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+        function planKaydet() { sakla('cezem_planlar', planlar); planCiz(); }
+        function planCiz() {
+            const l = document.getElementById('plan-liste');
+            l.innerHTML = '';
+            const acik = planlar.filter(function (p) { return !p.hatirlandi; });
+            document.getElementById('plan-ad').innerText = "Planlar" + (acik.length ? " (" + acik.length + ")" : "");
+            if (!planlar.length) { const b = document.createElement('div'); b.className = 'ada-oge'; b.innerText = "Henüz plan yok"; l.appendChild(b); return; }
+            planlar.forEach(function (p) {
+                const d = document.createElement('div');
+                d.className = 'ada-oge';
+                d.innerText = planZamanYaz(p.zaman) + " · " + p.kim + " · " + p.ne + (p.hatirlandi ? " (geçti)" : "") + "  ";
+                const x = document.createElement('span');
+                x.innerText = "×"; x.style.cursor = 'pointer'; x.style.fontSize = '18px';
+                x.onclick = function (e) { e.stopPropagation(); planlar = planlar.filter(function (y) { return y.id !== p.id; }); planKaydet(); };
+                d.appendChild(x);
+                l.appendChild(d);
+            });
+        }
+        function planIsle(liste) {
+            let degisti = false;
+            (liste || []).forEach(function (p, i) {
+                if (!isFinite(p.zaman) || !p.ne || p.zaman < Date.now() - 60000) return;
+                if (planlar.some(function (x) { return x.zaman === p.zaman && x.ne.toLowerCase() === p.ne.toLowerCase(); })) return;
+                planlar.push({ id: Date.now() + i, kim: KULLANICILAR[aktif].ad, ne: p.ne, zaman: p.zaman, hatirlandi: false });
+                degisti = true;
+            });
+            if (degisti) { planlar.sort(function (a, b) { return a.zaman - b.zaman; }); planKaydet(); }
+        }
+        function planKontrol() {
+            const simdi = Date.now();
+            planlar = planlar.filter(function (p) { return !(p.hatirlandi && p.zaman < simdi - 7200000); });
+            const p = planlar.find(function (x) { return !x.hatirlandi && x.zaman <= simdi; });
+            if (!p) return;
+            if (p.zaman < simdi - 1800000) { p.hatirlandi = true; planKaydet(); return; } // çok geçmişse sessizce geç
+            if (isSpeaking || dusunuyor) return;
+            p.hatirlandi = true; planKaydet();
+            sonrakiDuygu = 'heyecanli';
+            speak(p.kim + ", hatırlatma: " + p.ne + " zamanı geldi.");
+        }
+        function plAc(ev) {
+            ev.stopPropagation();
+            document.getElementById('ada').classList.remove('acik');
+            document.getElementById('ada2').classList.toggle('acik');
+        }
+
+        // 👋 Açılış selamı: öğrendiklerine göre kişiye özel
+        async function selamla() {
+            const ad = KULLANICILAR[aktif].ad;
+            if (aktif === 'genel') { speak("Merhaba, ben C.E.Z.E.M. Size nasıl yardımcı olabilirim?"); return; }
+            dusunuyor = true;
+            try {
+                const ek = "\n\nŞU AN: " + ad + " seni açtı ya da seçti. Kısa (en fazla 2 cümle) bir selamlama yap. Öğrendiğin hitap ve üsluba uy; hitap bilmiyorsan sadece adını kullan. Bildiğin bir ilgi alanına ya da yaklaşan bir plana doğal biçimde değin (örnek: kaleci olduğunu biliyorsan maç var mı diye sorabilirsin), zorlama. Yalnızca DUYGU etiketi yaz.";
+                const s = await groqCevap([{ role: "system", content: sistemMetni() + ek }, { role: "user", content: "(Selamla)" }]);
+                const ay = cevabiAyir(s.ham);
+                const y = metniTemizle(ay.konusma);
+                if (y) ortamEkle("C.E.Z.E.M", y);
+                sonrakiDuygu = ay.duygu || 'mutlu';
+                speak(y || ("Merhaba " + ad + ", seni dinliyorum."));
+            } catch (e) { speak("Merhaba " + ad + ", seni dinliyorum."); } finally { dusunuyor = false; }
+        }
+
+        function sistemMetni() {
+            const h = KULLANICILAR[aktif].hitap;
+  return SISTEM_KISILIGI + (h ? "\nBu kullanıcıya her zaman şöyle hitap et: " + h : "") + baglam() + ((elevenKey && !elevenDevreDisi) ? "\n\nSES: Sesin, ElevenLabs'taki " + elevenSesAdi + " adlı sestir." : "");
+        }
+
+        async function groqCevap(mesajlar) {
+            let model = MODEL;
+            let r = await groqIstegi(model, mesajlar);
+            if (!r.ok && r.status !== 401 && model !== YEDEK_MODEL) { model = YEDEK_MODEL; r = await groqIstegi(model, mesajlar); }
+            if (r.status === 404 || r.status === 400) {
+                const b = await modelBul();
+                if (b && b !== model) { model = b; r = await groqIstegi(model, mesajlar); }
+            }
+            if (r.status === 401) { anahtariSil(); throw { kod: 401 }; }
+            if (r.status === 429) throw { kod: 429 };
+            if (!r.ok) throw new Error("HTTP " + r.status + " - " + (await hataDetayi(r)));
+            const d = await r.json();
+            const ham = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+            return { ham: ham || "", model: model };
+        }
+
+        function hataKonus(e) {
+            if (e && e.kod === 401) { debugBox.innerText = "HATA: API anahtarı geçersiz (401)"; speak("API anahtarı geçersiz çıktı. Sayfayı yenileyip yeni anahtarı gir."); }
+            else if (e && e.kod === 429) { debugBox.innerText = "HATA: Groq kotası doldu (429)"; speak("Groq kotası doldu. Biraz bekleyip tekrar sorar mısın?"); }
+            else { debugBox.innerText = "HATA: " + ((e && e.message) || e); console.error(e); speak("Bağlantıda bir anlık kopukluk oldu."); }
+        }
+
+        // 🧠 Soru sorulunca cevap veren beyin
+        async function cezemBeyni(mesaj) {
+            if (isSpeaking || dusunuyor) return;
+            dusunuyor = true;
+            setEmotion('dusunuyor');
+            debugBox.innerText = "DURUM: C.E.Z.E.M düşünüyor...";
+            const etiketli = "[" + KULLANICILAR[aktif].ad + "] " + mesaj;
+            try {
+                const bak = ekranVideo && /ekran|gör|bak|buna|bunu|burada|şurada/i.test(mesaj);
+    const icerik = bak ? [{ type: "text", text: etiketli }, { type: "image_url", image_url: { url: ekranKare() } }] : etiketli;
+    const mesajlar = [{ role: "system", content: sistemMetni() }].concat(gecmis, [{ role: "user", content: icerik }]);
+    if (bak) { debugBox.innerText = "4 saniye içinde göstermek istediğin pencereye geç..."; await new Promise(function (z) { setTimeout(z, 4000); }); icerik[1].image_url.url = ekranKare(); }
+    let s;
+    if (bak) {
+      const r = await groqIstegi("qwen/qwen3.8-27b", mesajlar);
+      if (!r.ok) throw new Error("Görüntü modeli: HTTP " + r.status);
+      const d = await r.json(); s = { ham: d.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g, ''), model: "görüntü" };
+    } else s = await groqCevap(mesajlar);
+                if (!s.ham) { speak("Sunucudan veri dönmedi, bir daha dener misin?"); return; }
+                const ay = cevabiAyir(s.ham);
+                planIsle(ay.planlar);
+                const yanit = metniTemizle(ay.konusma) || "Bunu sana ekranda göstereyim!";
+                debugBox.innerText = "DURUM: Yanıt alındı! (" + s.model + ")" + (ay.arama ? " | görsel: " + ay.arama : "");
+                gecmis.push({ role: "user", content: etiketli }, { role: "assistant", content: yanit });
+                while (gecmis.length > 20) gecmis.splice(0, 2);
+                sakla('cz5_gecmis', gecmis);
+                ortamEkle("C.E.Z.E.M", yanit);
+                sonrakiDuygu = ay.duygu;
+                speak(yanit);
+                if (ay.arama) gorselBul(ay.arama); else gorselGizle();
+                if (++ogrenSayac >= 3) ogren();
+            } catch (e) { hataKonus(e); } finally { dusunuyor = false; }
+        }
+
+        // 👂 Çağrılmadan ortamı dinleyip arada araya girme
+        function ortamZamanla() { ortamYeni++; clearTimeout(ortamTimer); ortamTimer = setTimeout(ortamKontrol, 5000); }
+        async function ortamKontrol() {
+            if (ortamMesgul || isSpeaking || dusunuyor || ortamYeni < 2 || Date.now() - sonAraya < 75000) return;
+            ortamYeni = 0; ortamMesgul = true;
+            try {
+                const ek = "\n\nŞU AN: Seni çağıran olmadı, sadece ortamı dinliyorsun. Ortamdaki konuşmaya gerçekten değer katacaksan (esprili bir yorum, faydalı bir bilgi, ilgili bir soru, hatırlatma) 1-2 kısa cümleyle araya gir. Katacak bir şey yoksa SADECE SUS yaz. Gereksiz sık konuşma.";
+                const s = await groqCevap([{ role: "system", content: sistemMetni() + ek }].concat(gecmis.slice(-4), [{ role: "user", content: "(Ortamı dinliyorsun. Araya girecek bir şey var mı?)" }]));
+                if (!s.ham || /^\s*SUS\b/i.test(s.ham) || isSpeaking || dusunuyor) return;
+                const ay = cevabiAyir(s.ham);
+                planIsle(ay.planlar);
+                const yanit = metniTemizle(ay.konusma);
+                if (!yanit) return;
+                sonAraya = Date.now();
+                ortamEkle("C.E.Z.E.M", yanit);
+                sonrakiDuygu = ay.duygu;
+                speak(yanit);
+                if (ay.arama) gorselBul(ay.arama);
+            } catch (e) { console.warn("Ortam hatası:", e); } finally { ortamMesgul = false; }
+        }
+
+        // 🧬 Sessizce öğrenme: genel bilgi Genel'e, kişisel bilgi o anki kullanıcıya
+        function ekle(liste, yeni) {
+            if (!Array.isArray(yeni)) return;
+            yeni.forEach(function (x) {
+                x = String(x).trim();
+                if (!x || x.length > 140) return;
+                if (!liste.some(function (y) { return y.toLowerCase() === x.toLowerCase(); })) liste.push(x);
+            });
+            while (liste.length > 40) liste.shift();
+        }
+        async function ogren() {
+            if (ogreniyor) return;
+            ogreniyor = true; ogrenSayac = 0;
+            try {
+                const u = KULLANICILAR[aktif], h = H[aktif];
+                const kayit = ortam.slice(-12).map(function (o) { return o.k + ": " + o.t; }).join("\n");
+                const sis = "Sen C.E.Z.E.M'in sessiz hafıza düzenleyicisisin. Aşağıdaki konuşma kaydından kalıcı değeri olan YENİ bilgileri çıkar ve SADECE şu JSON'u döndür: {\"genel\":[],\"kisisel\":[],\"kisilik\":\"\"}\n- genel: herkes için geçerli bilgiler (proje, ekip, ortak plan, olaylar, eşyaların yeri vb.)\n- kisisel: yalnızca şu an konuşan kişiye (" + u.ad + ") ait bilgiler (sevdikleri, planları, alışkanlıkları)\n- kisilik: " + u.ad + " kişisinin üslubu, nasıl hitap edilmeyi sevdiği (lakap), espri düzeyi ve karakteri hakkında kısa tek cümle; emin değilsen boş bırak\n- Zaten bildiklerini tekrar etme. Her madde en fazla 12 kelime. Bilgi yoksa listeler boş kalsın.\n- Şifre, API anahtarı, adres, telefon, kimlik ve sağlık bilgisi ASLA kaydetme.\nBildiklerin (genel): " + H.genel.bilgi.join("; ") + "\nBildiklerin (" + u.ad + "): " + h.bilgi.join("; ") + "\nMevcut kişilik notu: " + h.kisilik;
+                const s = await groqCevap([{ role: "system", content: sis }, { role: "user", content: kayit }]);
+                const a = s.ham.indexOf("{"), b = s.ham.lastIndexOf("}");
+                if (a < 0 || b < a) return;
+                const j = JSON.parse(s.ham.slice(a, b + 1));
+                ekle(H.genel.bilgi, j.genel);
+                ekle(aktif === 'genel' ? H.genel.bilgi : h.bilgi, j.kisisel);
+                if (aktif !== 'genel' && j.kisilik && String(j.kisilik).length < 220) h.kisilik = String(j.kisilik);
+                sakla('cz5_hafiza', H);
+            } catch (e) { console.warn("Öğrenme hatası:", e); } finally { ogreniyor = false; }
+        }
+
+        // 🎙️ Dinleme
+        function anlamadim(bos) {
+            if (Date.now() - sonAnlamadim < 8000) return;
+            sonAnlamadim = Date.now();
+            const l = bos ? ["Buradayım, dinliyorum!", "Efendim, söyle!"] : ["Anlamadım, tekrar eder misin?", "Sesin biraz bozuk geldi, bir daha söyler misin?", "Tam duyamadım, tekrar söyle."];
+            sonrakiDuygu = bos ? 'dinliyor' : 'saskin';
+            speak(l[Math.floor(Math.random() * l.length)]);
+        }
+
+        function sesGeldi(ev) {
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+                const res = ev.results[i];
+                if (isSpeaking || dusunuyor || Date.now() - sonBitis < 1200) continue;
+                if (!res.isFinal) { setEmotion('dinliyor'); statusLog.innerText = "DUYULAN: " + res[0].transcript; continue; }
+                const alts = [];
+                for (let j = 0; j < res.length; j++) alts.push(res[j].transcript.trim().toLowerCase());
+                const tetikli = alts.find(function (a) { return TETIKLER.some(function (t) { return a.indexOf(t) >= 0; }); });
+                const metin = tetikli || alts[0];
+                if (!metin) continue;
+                const guven = res[0].confidence || 0;
+                statusLog.innerText = "DUYULAN: " + metin;
+                debugBox.innerText = "Algılanan: " + metin;
+                ortamEkle(KULLANICILAR[aktif].ad, metin);
+                if (tetikli) {
+                    let icerik = metin;
+                    TETIKLER.forEach(function (t) { icerik = icerik.split(t).join(' '); });
+                    icerik = icerik.replace(/\s+/g, ' ').trim();
+                    if (!icerik) anlamadim(true);
+                    else if (icerik.length < 3 || (guven > 0 && guven < 0.35)) anlamadim(false);
+                    else cezemBeyni(metin);
+                } else { setEmotion('havali'); ortamZamanla(); }
+            }
+        }
+
+        // 🏝️ Dinamik ada ve tema
+        function temaUygula(id) {
+            document.documentElement.style.setProperty('--renk', KULLANICILAR[id].renk);
+            KIMLIKLER.forEach(function (k) {
+                document.body.classList.remove('k-' + k);
+                const o = document.getElementById('oge-' + k);
+                if (o) o.classList.toggle('secili', k === id);
+            });
+            document.body.classList.add('k-' + id);
+            document.getElementById('ada-ad').innerText = KULLANICILAR[id].ad;
+        }
+        function adaAc(ev) { ev.stopPropagation(); document.getElementById('ada2').classList.remove('acik'); document.getElementById('ada').classList.toggle('acik'); }
+        function kullaniciSec(id) {
+            aktif = id; sakla('cz5_kullanici', id); temaUygula(id);
+            document.getElementById('ada').classList.remove('acik');
+            if (basladi) selamla();
+        }
+        function kisiEkle(e) {
+  if (e) e.stopPropagation();
+  const ad = (prompt("Adın ne?") || "").trim().slice(0, 30);
+  if (!ad) return;
+  const hitap = (prompt("Sana nasıl hitap edeyim? (ör. efendim, kanka, " + ad + ")") || ad).trim().slice(0, 30);
+  const id = 'k' + Date.now();
+  KULLANICILAR[id] = { ad: ad, hitap: hitap, renk: RENKLER[KIMLIKLER.length % RENKLER.length], kisilik: "" };
+  sakla('cz5_kisiler', KULLANICILAR); sakla('cz5_kullanici', id);
+  H[id] = { bilgi: [], kisilik: '' }; KIMLIKLER.push(id); ogeEkle(id); kullaniciSec(id);
+}
+function ogeEkle(id) {
+  const d = document.createElement('div');
+  d.className = 'ada-oge'; d.id = 'oge-' + id; d.innerText = KULLANICILAR[id].ad;
+  d.onclick = function (e) { e.stopPropagation(); kullaniciSec(id); };
+  document.getElementById('ada-liste').appendChild(d);
+}
+function adaKur() {
+            KIMLIKLER.forEach(ogeEkle);
+  const y = document.createElement('div');
+  y.className = 'ada-oge'; y.innerText = '+ Kullanıcı ekle'; y.onclick = kisiEkle;
+  document.getElementById('ada-liste').appendChild(y);
+  document.addEventListener('click', function (e) {
+                ['ada', 'ada2'].forEach(function (k) { const a = document.getElementById(k); if (!a.contains(e.target)) a.classList.remove('acik'); });
+            });
+        }
+
+        // 👀 Boş durmasın: etrafa bakınma ve küçük mimikler
+        function canliHareket() {
+            const w = document.querySelector('.eyebrows-eyes-wrapper');
+            setInterval(function () {
+                if (isSpeaking || dusunuyor) return;
+                w.style.transform = 'translate(' + Math.round((Math.random() - 0.5) * 24) + 'px,' + Math.round((Math.random() - 0.5) * 10) + 'px)';
+                if (Math.random() < 0.3) {
+                    setEmotion(['dusunuyor', 'kurnaz', 'dinliyor'][Math.floor(Math.random() * 3)]);
+                    setTimeout(function () { if (!isSpeaking && !dusunuyor) setEmotion('havali'); }, 1400);
+                }
+            }, 4500);
+        }
+
+        let ekranVideo = null;
+async function ekranPaylas() {
+  try {
+    const akis = await navigator.mediaDevices.getDisplayMedia({ video: true });
+    ekranVideo = document.createElement('video'); ekranVideo.muted = true; ekranVideo.srcObject = akis; await ekranVideo.play();
+    akis.getVideoTracks()[0].onended = function () { ekranVideo = null; debugBox.innerText = "Ekran paylaşımı kapandı"; };
+    debugBox.innerText = "Ekranını görüyorum. 'Ekrana bak' diye sor.";
+  } catch (e) { debugBox.innerText = "Ekran paylaşılamadı"; }
+}
+function ekranKare() {
+  const c = document.createElement('canvas'), o = Math.min(1, 1280 / ekranVideo.videoWidth);
+  c.width = ekranVideo.videoWidth * o; c.height = ekranVideo.videoHeight * o;
+  c.getContext('2d').drawImage(ekranVideo, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.7);
+}
+function yaziGonder(e) {
+  if (e.key !== 'Enter') return;
+  const m = e.target.value.trim();
+  if (!m || dusunuyor) return;
+  if (!anahtarAl()) return;
+  e.target.value = '';
+  window.speechSynthesis.cancel(); if (aktifSes) aktifSes.pause(); stopTalking();
+  cezemBeyni(m);
+}
+
+window.requestMic = async function () {
+            if (!anahtarAl()) { alert("Groq API anahtarı olmadan beynime bağlanamam!"); return; }
+            elevenAnahtarAl();
+            sesDurumu(elevenKey ? "ElevenLabs anahtarı var, ses denenecek" : "tarayıcı sesi (ElevenLabs şu an kapalı)");
+            try { await navigator.mediaDevices.getUserMedia({ audio: true }); }
+            catch (err) { startBtn.style.display = 'none'; basladi = true; debugBox.innerText = "Mikrofon yok, klavyeyle yazabilirsin."; if (aktif === 'genel') kisiEkle(); return; }
+            basladi = true;
+            startBtn.style.display = 'none';
+            debugBox.innerText = "MİKROFON AKTİF - DİNLİYORUM";
+            if (aktif === 'genel') kisiEkle(); else selamla();
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) { debugBox.innerText = "Tarayıcı ses tanımayı desteklemiyor."; return; }
+            const rec = new SR();
+            rec.lang = 'tr-TR'; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 3;
+            rec.onresult = sesGeldi;
+            rec.onerror = function (e) { if (e.error !== 'no-speech' && e.error !== 'aborted') debugBox.innerText = "HATA: " + e.error; };
+            rec.onend = function () { try { rec.start(); } catch (e) {} };
+            rec.start();
+        };
+
+        adaKur();
+        temaUygula(aktif);
+        canliHareket();
+        planCiz(); saatGuncelle(); havaAl();
+        setInterval(saatGuncelle, 10000); setInterval(havaAl, 1200000); setInterval(planKontrol, 20000);
+    </script>
+</body>
+</html>
